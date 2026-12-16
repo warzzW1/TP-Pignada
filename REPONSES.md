@@ -28,3 +28,12 @@ Composants de Pignada non reproduits : l'annuaire Active Directory, l'ERP et le 
 1. Imposer un mot de passe long et robuste au compte admin, et la double authentification (MFA) pour les administrateurs (préventive).
 2. Remplacer le compte générique « admin » par des comptes nominatifs aux droits limités au strict nécessaire (préventive).
 3. Limiter les tentatives de connexion (blocage temporaire après plusieurs échecs), journaliser les connexions et alerter sur les échecs répétés ou les connexions inhabituelles (détection).
+
+
+## Exercice 3 : chiffrer et signer un bon de livraison
+
+**Échange du mot de passe :** le mot de passe doit passer par un autre canal que le fichier, par exemple un appel téléphonique, un SMS ou une remise en main propre, ou être convenu à l'avance. S'il est envoyé dans le même courriel que le fichier chiffré, toute personne qui intercepte ou lit ce courriel (boîte piratée, mauvais destinataire, Wi-Fi public) obtient à la fois le coffre et sa clé : le chiffrement ne protège plus rien. C'est la limite du chiffrement symétrique, le partage de la clé ; on la résout en pratique avec le chiffrement asymétrique, qui sert à transmettre la clé symétrique (chiffrement hybride).
+
+**Pourquoi la vérification échoue après l'ajout d'un seul caractère :** la signature est l'empreinte SHA-256 du fichier, chiffrée avec la clé privée. À la vérification, OpenSSL recalcule l'empreinte du fichier reçu et la compare à celle contenue dans la signature. Une fonction de hachage a un effet avalanche : modifier un seul octet change complètement l'empreinte, comme le montre `sha256sum`. Les deux empreintes ne correspondent plus, la vérification échoue : la moindre modification est détectée (intégrité).
+
+**Pourquoi la signature prouve que le bon vient de Pignada :** seule la clé privée de Pignada peut produire une signature que sa clé publique valide, et Pignada est seule à détenir cette clé privée. Une signature valide prouve donc l'origine du document (authenticité), et Pignada ne peut pas nier l'avoir signé (non-répudiation, menace M5). Si la clé privée était volée, l'attaquant pourrait signer de faux bons que tous les clients accepteraient comme authentiques, et les signatures ne prouveraient plus rien. Il faudrait révoquer la paire de clés, en générer une nouvelle, diffuser la nouvelle clé publique et vérifier les documents signés depuis le vol. D'où l'importance de protéger la clé privée (droits d'accès restreints, KMS ou HSM).
