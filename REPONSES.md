@@ -11,7 +11,6 @@
 
 Composants de Pignada non reproduits : l'annuaire Active Directory, l'ERP et le serveur de fichiers du siège, la messagerie SaaS et le tunnel VPN entre le siège et le Cloud. L'application ne reproduit que la partie Cloud.
 
-## Points à renforcer
 
 ## Exercice 2 : exploiter les failles et les relier aux causes de vol de données
 
@@ -37,3 +36,6 @@ Composants de Pignada non reproduits : l'annuaire Active Directory, l'ERP et le 
 **Pourquoi la vérification échoue après l'ajout d'un seul caractère :** la signature est l'empreinte SHA-256 du fichier, chiffrée avec la clé privée. À la vérification, OpenSSL recalcule l'empreinte du fichier reçu et la compare à celle contenue dans la signature. Une fonction de hachage a un effet avalanche : modifier un seul octet change complètement l'empreinte, comme le montre `sha256sum`. Les deux empreintes ne correspondent plus, la vérification échoue : la moindre modification est détectée (intégrité).
 
 **Pourquoi la signature prouve que le bon vient de Pignada :** seule la clé privée de Pignada peut produire une signature que sa clé publique valide, et Pignada est seule à détenir cette clé privée. Une signature valide prouve donc l'origine du document (authenticité), et Pignada ne peut pas nier l'avoir signé (non-répudiation, menace M5). Si la clé privée était volée, l'attaquant pourrait signer de faux bons que tous les clients accepteraient comme authentiques, et les signatures ne prouveraient plus rien. Il faudrait révoquer la paire de clés, en générer une nouvelle, diffuser la nouvelle clé publique et vérifier les documents signés depuis le vol. D'où l'importance de protéger la clé privée (droits d'accès restreints, KMS ou HSM).
+
+## Points à renforcer
+
